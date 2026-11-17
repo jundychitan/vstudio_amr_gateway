@@ -1,0 +1,27 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.12.12405.243
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "amr_gateway_v2", "amr_gateway_v2.vcxproj", "{F8DA1DC4-B3A8-4CEB-8D7D-2634583E9886}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x86 = Debug|x86
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F8DA1DC4-B3A8-4CEB-8D7D-2634583E9886}.Debug|x64.ActiveCfg = Debug|Win32
+		{F8DA1DC4-B3A8-4CEB-8D7D-2634583E9886}.Debug|x86.ActiveCfg = Debug|Win32
+		{F8DA1DC4-B3A8-4CEB-8D7D-2634583E9886}.Debug|x86.Build.0 = Debug|Win32
+		{F8DA1DC4-B3A8-4CEB-8D7D-2634583E9886}.Release|x64.ActiveCfg = Release|Win32
+		{F8DA1DC4-B3A8-4CEB-8D7D-2634583E9886}.Release|x86.ActiveCfg = Release|Win32
+		{F8DA1DC4-B3A8-4CEB-8D7D-2634583E9886}.Release|x86.Build.0 = Release|Win32
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {FE93A813-A303-4646-9788-0AF8D02B48BD}
+	EndGlobalSection
+EndGlobal
