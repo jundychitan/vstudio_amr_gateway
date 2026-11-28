@@ -1,0 +1,7 @@
+# Install as /etc/amr_gateway.cfg, or select it using AMR_GATEWAY_CONFIG.
+working_directory = "/projects";
+
+# Existing defaults.cfg continues to configure log_dir and lp_dir.
+# Optional logging overrides retain the CP2B defaults when omitted.
+# error_log_directory = "/var/log";
+# display_log_directory = "/tmp/amr/live_meter";

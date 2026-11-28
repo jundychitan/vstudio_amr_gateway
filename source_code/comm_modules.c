@@ -278,11 +278,13 @@ void delay_ms(short int ms) {
 
 void error(const char *msg, char* loc){ 
 	FILE *fp = NULL;
-	char strVar[250];	
-	fp = fopen("/var/log/amr_error.log", "a");
-	sprintf(strVar, "%s - %s %s\n", get_time(), loc, msg);
-	fprintf(fp, "%s", strVar);
-	fclose(fp);
+	fp = amr_open_error_log("amr_error.log");
+	if (fp != NULL) {
+		fprintf(fp, "%s - %s %s\n", get_time(), loc, msg);
+		fclose(fp);
+	} else {
+		fprintf(stderr, "%s - %s %s\n", get_time(), loc, msg);
+	}
 	perror(msg); 
 }
 //**generic tcp routines**
@@ -1596,7 +1598,7 @@ serial_packet assemble_ansiPacket(serial_packet payload) {
 
 static void log_ansi_error(const serial_packet *packet)
 {
-	FILE *fp = fopen(error_log_dir "/amr_gateway.log", "a");
+	FILE *fp = amr_open_error_log("amr_gateway.log");
 	if (fp == NULL) {
 		perror("open ANSI error log");
 		return;

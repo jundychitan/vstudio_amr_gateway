@@ -10,6 +10,9 @@
       <Platform>Win32</Platform>
     </ProjectConfiguration>
   </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="source_code\runtime_paths.h" />
+  </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>18.0</VCProjectVersion>
     <ProjectGuid>{F8DA1DC4-B3A8-4CEB-8D7D-2634583E9886}</ProjectGuid>
@@ -69,6 +72,9 @@
     <None Include="debug.mak" />
     <None Include="Makefile" />
     <None Include="release.mak" />
+    <None Include="config\cp2b.cfg.example" />
+    <None Include="config\orangepi.cfg.example" />
+    <None Include="tests\warnings.mak" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="source_code\amr_gateway_rev201.c" />

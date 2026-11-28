@@ -13,6 +13,7 @@
 #include <math.h>
 #include <libconfig.h>
 #include <stdbool.h>
+#include "runtime_paths.h"
 
 //include files for http post
 #include <sys/socket.h> // socket, connect
@@ -38,15 +39,15 @@
 #define default_serial_port "/dev/ttyS2"
 #define default_baudrate 9600
 
-#define error_log_dir "/var/log"
+#define error_log_dir (amr_runtime_paths.error_log_directory)
 //#define default_log_dir "/var/txtalert"
 //#define default_displaylog_dir "/var/txtalert/live_meter"
 #define default_log_dir "/tmp/amr"
-#define default_displaylog_dir "/tmp/amr/live_meter"
-#define default_app_dir "/projects/amr/meter"
+#define default_displaylog_dir (amr_runtime_paths.display_log_directory)
+#define default_app_dir (amr_runtime_paths.app_directory)
 #define default_config_file "elite440.cfg"
-#define default_config_dir "/projects/config_file"
-#define default_can_dir "/projects/txtalert/scripts"
+#define default_config_dir (amr_runtime_paths.config_directory)
+#define default_can_dir (amr_runtime_paths.scripts_directory)
 
 //s4e load profile
 #define nbr_of_blocks_to_read 21

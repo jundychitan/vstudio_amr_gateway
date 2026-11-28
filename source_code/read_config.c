@@ -1,4 +1,5 @@
-sprintf(app_dir, "%s%s", default_app_dir, default_config_file);
+if (!amr_path_join(app_dir, sizeof(app_dir), default_app_dir, default_config_file))
+	return 0;
 if (!config_read_file(&cfg, app_dir)){
 	error("Config File not found", "");
 	return (0);

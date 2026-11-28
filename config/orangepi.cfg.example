@@ -1,0 +1,9 @@
+# Install as /etc/amr_gateway.cfg, or select it using AMR_GATEWAY_CONFIG.
+working_directory = "/home/admin/projects";
+
+# These relative paths are resolved against working_directory.
+# Provision writable directories before running the gateway.
+error_log_directory = "log";
+display_log_directory = "log/live_meter";
+
+# Configure log_dir and lp_dir in amr/meter/defaults.cfg for this device.

@@ -459,12 +459,13 @@ Revision History
 //#define USE_LIC
 
 //License key
-#define license_key_dir "/projects/tmp/txtalert/command/"
+#define license_key_dir (amr_runtime_paths.license_directory)
 #define hash_key "@irbusA380Airbus@380"
 
 #define __USE_XOPEN
 //#define _GNU_SOURCE
 #include "comm_modules.h"
+#include "runtime_paths.c"
 #include "posix_serial.c"
 #include "chksum.c"
 #include "myStrings.c"
@@ -563,8 +564,10 @@ bool check_license (char * license_key, char * code)
 	FILE *FP;
 	char path[1035];
 	
-	strcpy (strVar, "/projects/config_file/devMacAddr");
-	FP = fopen (strVar, "r");
+	char mac_path[AMR_PATH_CAPACITY];
+	if (!amr_path_join(mac_path, sizeof(mac_path), default_config_dir, "devMacAddr"))
+		return false;
+	FP = fopen (mac_path, "r");
 	if (FP == NULL) return false;
 	macAddr[0] = '\0';
 	while (fgets (strVar2, sizeof (strVar2), FP))
@@ -5056,6 +5059,8 @@ void read_sag_swell_atlas (int fd, char* meter_id, char* lp_report_dir)
 
 int main(int argc, char *argv[])
 {
+	if (amr_runtime_initialize() != 0) return 1;
+
 	FILE *fp = NULL;
 	int fd;
 	char * BUFFER;
@@ -5069,7 +5074,7 @@ int main(int argc, char *argv[])
 	//char serial_port[30];
 	//int baudrate;	
 	int i, j, x, y;
-	char log_dir[30];
+	char log_dir[AMR_PATH_CAPACITY];
 	
 	serial_packet packet_dataIn;
 	serial_packet packet_dataOut;
@@ -5095,7 +5100,7 @@ int main(int argc, char *argv[])
 	char config_file[30];
 	double diff_time;
 	int save_to_meter_data;
-	char app_dir[256];
+	char app_dir[AMR_PATH_CAPACITY];
 	char meter_id[30];	
 	int meter_id_len;
 	char location[50];
@@ -5212,10 +5217,10 @@ int main(int argc, char *argv[])
 	
 	unsigned char blocks2read;
 	
-	char lp_bin_dir[50];
-	char hist_bin_dir[50];
-	char lp_report_dir[50];
-	char hist_report_dir[50];
+	char lp_bin_dir[AMR_PATH_CAPACITY];
+	char hist_bin_dir[AMR_PATH_CAPACITY];
+	char lp_report_dir[AMR_PATH_CAPACITY];
+	char hist_report_dir[AMR_PATH_CAPACITY];
 	
 	ENERGY_DEMAND energy_demand;
 	S4E_FACTOR s4e_factor;
@@ -5252,7 +5257,7 @@ int main(int argc, char *argv[])
 	int sag_swell = 0;
 	
 	//char cwd[256];
-	char filename[30];
+	char filename[AMR_PATH_CAPACITY];
 	char c_field = 0x7b;
 	
 	int register_addr[20];
@@ -5328,13 +5333,14 @@ int main(int argc, char *argv[])
 	}
 	
 	//get program default directories
-	sprintf (app_dir, "%s/defaults.cfg", default_app_dir);
+	if (!amr_path_join(app_dir, sizeof(app_dir), default_app_dir, "defaults.cfg"))
+		return 1;
 	if (!config_read_file(&cfg, app_dir)) {
 		error("defaults.cfg File not found.. using program default", "");
 	}	
 	if (config_lookup_string(&cfg, "log_dir", &str))
 	{
-		strcpy(log_dir, str);
+		if (!amr_path_resolve(log_dir, sizeof(log_dir), str)) return 1;
 	}
 	else
 	{
@@ -5344,10 +5350,13 @@ int main(int argc, char *argv[])
 	//load profile configuration file
 	if (config_lookup_string(&cfg, "lp_dir", &str))
 	{
-		sprintf(lp_bin_dir, "%s/bin", str);
-		sprintf(hist_bin_dir, "%s/bin", str);
-		sprintf(lp_report_dir, "%s/lp", str);
-		sprintf(hist_report_dir, "%s/hist", str);
+		char lp_base[AMR_PATH_CAPACITY];
+		if (!amr_path_resolve(lp_base, sizeof(lp_base), str) ||
+		    !amr_path_join(lp_bin_dir, sizeof(lp_bin_dir), lp_base, "bin") ||
+		    !amr_path_join(hist_bin_dir, sizeof(hist_bin_dir), lp_base, "bin") ||
+		    !amr_path_join(lp_report_dir, sizeof(lp_report_dir), lp_base, "lp") ||
+		    !amr_path_join(hist_report_dir, sizeof(hist_report_dir), lp_base, "hist"))
+			return 1;
 	}
 	else
 	{
@@ -5357,7 +5366,8 @@ int main(int argc, char *argv[])
 		strcpy(hist_report_dir, default_hist_report_dir);
 	}
 	
-	sprintf (app_dir, "%s/location.cfg", default_config_dir);
+	if (!amr_path_join(app_dir, sizeof(app_dir), default_config_dir, "location.cfg"))
+		return 1;
 	if (!config_read_file (&cfg, app_dir)) {
 		error ("location.cfg not found.. using defaults.cfg values", "");
 	}
@@ -5386,7 +5396,8 @@ int main(int argc, char *argv[])
 */
 	
 	//read config file
-	sprintf(app_dir, "%s/%s", default_app_dir, config_file);
+	if (!amr_path_join(app_dir, sizeof(app_dir), default_app_dir, config_file))
+		return 1;
 	
 	if (!config_read_file(&cfg, app_dir)) {
 		sprintf(strVar, "%s not found... Exiting program.", config_file);
@@ -7213,7 +7224,7 @@ int main(int argc, char *argv[])
 											}
 											strVar[i - 1] = 0;
 									
-											sprintf (filename, "%s/%d.lp", default_app_dir, x);
+											if (snprintf(filename, sizeof(filename), "%s/%d.lp", default_app_dir, x) >= sizeof(filename)) return 1;
 											fp = fopen (filename, "w");
 											fputs (strVar, fp);
 											fclose (fp);
@@ -7233,7 +7244,7 @@ int main(int argc, char *argv[])
 									serialClose (fd);
 									for (x = 1; x < 7; x++)
 									{
-										sprintf (filename, "%s/%d.lp", default_app_dir, x);
+										if (snprintf(filename, sizeof(filename), "%s/%d.lp", default_app_dir, x) >= sizeof(filename)) return 1;
 										if (access (filename, F_OK) != -1)
 										{
 											lp_extract_zmd402 (filename, zmd402_lp, lp2, lp_report_dir);						
@@ -9756,7 +9767,7 @@ int main(int argc, char *argv[])
 										}
 										strVar[i - 1] = 0;
 									
-										sprintf (filename, "%s/%d.lp", default_app_dir, x);
+										if (snprintf(filename, sizeof(filename), "%s/%d.lp", default_app_dir, x) >= sizeof(filename)) return 1;
 										fp = fopen (filename, "w");
 										fputs (strVar, fp);
 										fclose (fp);
@@ -9773,7 +9784,7 @@ int main(int argc, char *argv[])
 								iec_logoff (fd);
 								for (x = 1; x < 7; x++)
 								{
-									sprintf (filename, "%s/%d.lp", default_app_dir, x);
+									if (snprintf(filename, sizeof(filename), "%s/%d.lp", default_app_dir, x) >= sizeof(filename)) return 1;
 									lp_extract_zmd402 (filename, zmd402_lp, lp2, lp_report_dir);						
 									unlink (filename);
 								}

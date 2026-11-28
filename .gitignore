@@ -16,3 +16,6 @@ tests/build/
 *.o
 *.dep
 *.log
+
+# Device-local runtime configuration (track only examples)
+amr_gateway.cfg
