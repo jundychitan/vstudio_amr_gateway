@@ -5089,7 +5089,7 @@ int main(int argc, char *argv[])
 	int time_zone_offset;
 	char server_time[30];
 	char old_server_time[30];
-	float vrms_a = 0, vrms_b = 0, vrms_c = 0, vab = 0, vbc = 0, vac = 0, irms_a = 0, irms_b = 0, irms_c = 0, freq = 0, pf = 0, watt = 0, va = 0, var = 0, ct = 0, pt = 0, vpha_a = 0, vpha_b = 0, vpha_c = 0, ipha_a = 0, ipha_b = 0, ipha_c = 0;
+	float vrms_a = 0, vrms_b = 0, vrms_c = 0, vab = 0, vbc = 0, vca = 0, irms_a = 0, irms_b = 0, irms_c = 0, freq = 0, pf = 0, watt = 0, va = 0, var = 0, ct = 0, pt = 0, vpha_a = 0, vpha_b = 0, vpha_c = 0, ipha_a = 0, ipha_b = 0, ipha_c = 0;
 	float max_rec_kw_dmd = 0, max_del_kw_dmd = 0, max_pos_kvar_dmd = 0, max_neg_kvar_dmd = 0;
 	char max_rec_kw_dmd_time[20], max_del_kw_dmd_time[20], max_pos_kvar_dmd_time[20], max_neg_kvar_dmd_time[20];
 	double wh_del = 0, wh_rec = 0, wh_net = 0, wh_total = 0, varh_pos = 0, varh_neg = 0, varh_net = 0, varh_total = 0, vah_pos = 0, vah_neg = 0, vah_net = 0, vah_total = 0;
@@ -8452,6 +8452,54 @@ int main(int argc, char *argv[])
 						exit (2);
 					}
 				}
+				
+				if (VAB > 0)
+				{
+					packet_dataIn = read_modbusSerial(fd, modbus_dev_addr, modbus_func_code, VAB, 2, modbus_address_offset);
+					if (packet_dataIn.len > 0)
+					{
+						vab = i3eToFloat(packet_dataIn, 3);
+						if (verbose)printf("vab: %0.2f\n", vab);
+					}
+					else
+					{
+						if (verbose)printf("ERROR...\n");
+						serialClose(fd);
+						exit(2);
+					}
+				}
+				
+				if (VBC > 0)
+				{
+					packet_dataIn = read_modbusSerial(fd, modbus_dev_addr, modbus_func_code, VBC, 2, modbus_address_offset);
+					if (packet_dataIn.len > 0)
+					{
+						vbc = i3eToFloat(packet_dataIn, 3);
+						if (verbose)printf("vbc: %0.2f\n", vbc);
+					}
+					else
+					{
+						if (verbose)printf("ERROR...\n");
+						serialClose(fd);
+						exit(2);
+					}
+				}		
+				
+				if (VAC > 0)
+				{
+					packet_dataIn = read_modbusSerial(fd, modbus_dev_addr, modbus_func_code, VAC, 2, modbus_address_offset);
+					if (packet_dataIn.len > 0)
+					{
+						vca = i3eToFloat(packet_dataIn, 3);
+						if (verbose)printf("vca: %0.2f\n", vca);
+					}
+					else
+					{
+						if (verbose)printf("ERROR...\n");
+						serialClose(fd);
+						exit(2);
+					}
+				}					
 			
 				if (IL1 > 0)
 				{
@@ -9237,7 +9285,7 @@ int main(int argc, char *argv[])
 		}
 		break;
 		
-	case 20://Conzerv EM6436 (float swap)
+	case 20://Conzerv EM6436 (float swap) and PM1200
 		if (fd)
 		{
 			packet_dataIn = read_modbusSerial (fd, modbus_dev_addr, modbus_func_code, V1LN, 2, modbus_address_offset);
@@ -9276,6 +9324,42 @@ int main(int argc, char *argv[])
 				serialClose (fd);
 				exit (2);
 			}
+			packet_dataIn = read_modbusSerial(fd, modbus_dev_addr, modbus_func_code, VAB, 2, modbus_address_offset);
+			if (packet_dataIn.len > 0)
+			{
+				vab = i3eToFloatSwap(packet_dataIn, 3);
+				if (verbose)printf("vab: %0.2f\n", vab);
+			}
+			else
+			{
+				if (verbose)printf("ERROR...\n");
+				serialClose(fd);
+				exit(2);
+			}						
+			packet_dataIn = read_modbusSerial(fd, modbus_dev_addr, modbus_func_code, VBC, 2, modbus_address_offset);
+			if (packet_dataIn.len > 0)
+			{
+				vbc = i3eToFloatSwap(packet_dataIn, 3);
+				if (verbose)printf("vbc: %0.2f\n", vbc);
+			}
+			else
+			{
+				if (verbose)printf("ERROR...\n");
+				serialClose(fd);
+				exit(2);
+			}										
+			packet_dataIn = read_modbusSerial(fd, modbus_dev_addr, modbus_func_code, VAC, 2, modbus_address_offset);
+			if (packet_dataIn.len > 0)
+			{
+				vca = i3eToFloatSwap(packet_dataIn, 3);
+				if (verbose)printf("vca: %0.2f\n", vca);
+			}
+			else
+			{
+				if (verbose)printf("ERROR...\n");
+				serialClose(fd);
+				exit(2);
+			}									
 			packet_dataIn = read_modbusSerial (fd, modbus_dev_addr, modbus_func_code, IL1, 2, modbus_address_offset);
 			if (packet_dataIn.len > 0)
 			{
@@ -11773,8 +11857,8 @@ int main(int argc, char *argv[])
 				packet_dataIn = read_modbusSerial(fd, modbus_dev_addr, modbus_func_code, VAC, 2, modbus_address_offset);
 				if (packet_dataIn.len > 0)
 				{
-					vac = i3eToFloatSwap(packet_dataIn, 3);
-					if (verbose)printf("vac: %0.2f\n", vac);
+					vca = i3eToFloatSwap(packet_dataIn, 3);
+					if (verbose)printf("vca: %0.2f\n", vca);
 				}
 				else
 				{
@@ -12070,6 +12154,54 @@ int main(int argc, char *argv[])
 						exit (2);
 					}
 				}
+				
+				if (VAB > 0)
+				{
+					packet_dataIn = read_modbusSerial(fd, modbus_dev_addr, modbus_func_code, VAB, 2, modbus_address_offset);
+					if (packet_dataIn.len > 0)
+					{
+						vab = i3eToFloat(packet_dataIn, 3);
+						if (verbose)printf("vab: %0.2f\n", vab);
+					}
+					else
+					{
+						if (verbose)printf("ERROR...\n");
+						serialClose(fd);
+						exit(2);
+					}
+				}
+				
+				if (VBC > 0)
+				{
+					packet_dataIn = read_modbusSerial(fd, modbus_dev_addr, modbus_func_code, VBC, 2, modbus_address_offset);
+					if (packet_dataIn.len > 0)
+					{
+						vbc = i3eToFloat(packet_dataIn, 3);
+						if (verbose)printf("vbc: %0.2f\n", vbc);
+					}
+					else
+					{
+						if (verbose)printf("ERROR...\n");
+						serialClose(fd);
+						exit(2);
+					}
+				}		
+				
+				if (VAC > 0)
+				{
+					packet_dataIn = read_modbusSerial(fd, modbus_dev_addr, modbus_func_code, VAC, 2, modbus_address_offset);
+					if (packet_dataIn.len > 0)
+					{
+						vca = i3eToFloat(packet_dataIn, 3);
+						if (verbose)printf("vca: %0.2f\n", vca);
+					}
+					else
+					{
+						if (verbose)printf("ERROR...\n");
+						serialClose(fd);
+						exit(2);
+					}
+				}						
 			
 				if (IL1 > 0)
 				{
@@ -12677,7 +12809,7 @@ int main(int argc, char *argv[])
 	strcpy (datetime, replace_str (get_ftime (), " ", "%20"));
 	//sprintf (strVar2, "save_to_meter_data=1&meter_id=%s&datetime=%s&vrms_a=%0.1f&vrms_b=%0.1f&vrms_c=%0.1f&irms_a=%0.1f&irms_b=%0.1f&irms_c=%0.1f&freq=%0.1f&pf=%0.2f&watt=%0.2f&va=%0.2f&var=%0.2f&wh_rec=%0.4f&wh_del=%0.4f&wh_net=%0.4f&wh_total=%0.4f&varh_neg=%0.4f&varh_pos=%0.4f&varh_net=%0.4f&varh_total=%0.4f&vah_total=%0.4f&max_rec_kw_dmd=%0.3f&max_rec_kw_dmd_time=%s&max_del_kw_dmd=%0.3f&max_del_kw_dmd_time=%s&max_pos_kvar_dmd=%0.3f&max_pos_kvar_dmd_time=%s&max_neg_kvar_dmd=%0.3f&max_neg_kvar_dmd_time=%s&vpha_a=%0.3f&vpha_b=%0.3f&vpha_c=%0.3f&ipha_a=%0.3f&ipha_b=%0.3f&ipha_c=%0.3f&soft_rev=%s", meter_id, datetime, vrms_a, vrms_b, vrms_c, irms_a, irms_b, irms_c, freq, pf, watt, va, var, wh_rec, wh_del, wh_net, wh_total, varh_neg, varh_pos, varh_net, varh_total, vah_total, max_rec_kw_dmd, max_rec_kw_dmd_time, max_del_kw_dmd, max_del_kw_dmd_time, max_pos_kvar_dmd, max_pos_kvar_dmd_time, max_neg_kvar_dmd, max_neg_kvar_dmd_time, vpha_a, vpha_b, vpha_c, ipha_a, ipha_b, ipha_c, softRev);
 	//sprintf (strVar2, "save_to_meter_data=1&location=%s&meter_id=%s&datetime=%s&vrms_a=%0.1f&vrms_b=%0.1f&vrms_c=%0.1f&irms_a=%0.1f&irms_b=%0.1f&irms_c=%0.1f&freq=%0.1f&pf=%0.2f&watt=%0.2f&va=%0.2f&var=%0.2f&wh_rec=%0.4f&wh_del=%0.4f&wh_net=%0.4f&wh_total=%0.4f&varh_neg=%0.4f&varh_pos=%0.4f&varh_net=%0.4f&varh_total=%0.4f&vah_total=%0.4f&max_rec_kw_dmd=%0.3f&max_rec_kw_dmd_time=%s&max_del_kw_dmd=%0.3f&max_del_kw_dmd_time=%s&max_pos_kvar_dmd=%0.3f&max_pos_kvar_dmd_time=%s&max_neg_kvar_dmd=%0.3f&max_neg_kvar_dmd_time=%s&vpha_a=%0.3f&vpha_b=%0.3f&vpha_c=%0.3f&ipha_a=%0.3f&ipha_b=%0.3f&ipha_c=%0.3f&soft_rev=%s", location, meter_id, datetime, vrms_a, vrms_b, vrms_c, irms_a, irms_b, irms_c, freq, pf, watt, va, var, wh_rec, wh_del, wh_net, wh_total, varh_neg, varh_pos, varh_net, varh_total, vah_total, max_rec_kw_dmd, max_rec_kw_dmd_time, max_del_kw_dmd, max_del_kw_dmd_time, max_pos_kvar_dmd, max_pos_kvar_dmd_time, max_neg_kvar_dmd, max_neg_kvar_dmd_time, vpha_a, vpha_b, vpha_c, ipha_a, ipha_b, ipha_c, softRev);
-	sprintf(strVar2, "save_to_meter_data=1&location=%s&meter_id=%s&datetime=%s&vrms_a=%0.1f&vrms_b=%0.1f&vrms_c=%0.1f&vab=%0.1f&vbc=%0.1f&vac=%0.1f&irms_a=%0.1f&irms_b=%0.1f&irms_c=%0.1f&freq=%0.1f&pf=%0.2f&watt=%0.2f&va=%0.2f&var=%0.2f&wh_rec=%0.4f&wh_del=%0.4f&wh_net=%0.4f&wh_total=%0.4f&varh_neg=%0.4f&varh_pos=%0.4f&varh_net=%0.4f&varh_total=%0.4f&vah_total=%0.4f&max_rec_kw_dmd=%0.3f&max_rec_kw_dmd_time=%s&max_del_kw_dmd=%0.3f&max_del_kw_dmd_time=%s&max_pos_kvar_dmd=%0.3f&max_pos_kvar_dmd_time=%s&max_neg_kvar_dmd=%0.3f&max_neg_kvar_dmd_time=%s&vpha_a=%0.3f&vpha_b=%0.3f&vpha_c=%0.3f&ipha_a=%0.3f&ipha_b=%0.3f&ipha_c=%0.3f&soft_rev=%s", location, meter_id, datetime, vrms_a, vrms_b, vrms_c, vab, vbc, vac, irms_a, irms_b, irms_c, freq, pf, watt, va, var, wh_rec, wh_del, wh_net, wh_total, varh_neg, varh_pos, varh_net, varh_total, vah_total, max_rec_kw_dmd, max_rec_kw_dmd_time, max_del_kw_dmd, max_del_kw_dmd_time, max_pos_kvar_dmd, max_pos_kvar_dmd_time, max_neg_kvar_dmd, max_neg_kvar_dmd_time, vpha_a, vpha_b, vpha_c, ipha_a, ipha_b, ipha_c, softRev);
+	sprintf(strVar2, "save_to_meter_data=1&location=%s&meter_id=%s&datetime=%s&vrms_a=%0.1f&vrms_b=%0.1f&vrms_c=%0.1f&vab=%0.1f&vbc=%0.1f&vca=%0.1f&irms_a=%0.1f&irms_b=%0.1f&irms_c=%0.1f&freq=%0.1f&pf=%0.2f&watt=%0.2f&va=%0.2f&var=%0.2f&wh_rec=%0.4f&wh_del=%0.4f&wh_net=%0.4f&wh_total=%0.4f&varh_neg=%0.4f&varh_pos=%0.4f&varh_net=%0.4f&varh_total=%0.4f&vah_total=%0.4f&max_rec_kw_dmd=%0.3f&max_rec_kw_dmd_time=%s&max_del_kw_dmd=%0.3f&max_del_kw_dmd_time=%s&max_pos_kvar_dmd=%0.3f&max_pos_kvar_dmd_time=%s&max_neg_kvar_dmd=%0.3f&max_neg_kvar_dmd_time=%s&vpha_a=%0.3f&vpha_b=%0.3f&vpha_c=%0.3f&ipha_a=%0.3f&ipha_b=%0.3f&ipha_c=%0.3f&soft_rev=%s", location, meter_id, datetime, vrms_a, vrms_b, vrms_c, vab, vbc, vca, irms_a, irms_b, irms_c, freq, pf, watt, va, var, wh_rec, wh_del, wh_net, wh_total, varh_neg, varh_pos, varh_net, varh_total, vah_total, max_rec_kw_dmd, max_rec_kw_dmd_time, max_del_kw_dmd, max_del_kw_dmd_time, max_pos_kvar_dmd, max_pos_kvar_dmd_time, max_neg_kvar_dmd, max_neg_kvar_dmd_time, vpha_a, vpha_b, vpha_c, ipha_a, ipha_b, ipha_c, softRev);
 	sprintf (strVar, "%s/%s_%s", log_dir,  meter_id, datetime);
 	fp = fopen (strVar, "w+");
 	fputs (strVar2, fp);
