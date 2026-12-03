@@ -1604,7 +1604,8 @@ static void log_ansi_error(const serial_packet *packet)
 		return;
 	}
 	fprintf(fp, "%s, %s, Command: ", get_ftime(), ansi_response_code(packet->data[6]));
-	for (int i = 0; i < packet->len && i < sizeof(packet->data); ++i)
+	int i;
+	for (i = 0; i < packet->len && i < sizeof(packet->data); ++i)
 		fprintf(fp, "%02X", packet->data[i]);
 	fputc('\n', fp);
 	fclose(fp);

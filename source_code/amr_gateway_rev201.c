@@ -5500,8 +5500,8 @@ int main(int argc, char *argv[])
 	if (!config_lookup_int(&cfg, "V2LN", &V2LN))V2LN = default_V2LN;
 	if (!config_lookup_int(&cfg, "V3LN", &V3LN))V3LN = default_V3LN;
 	if (!config_lookup_int(&cfg, "VAB", &VAB))VAB = 0;
-	if (!config_lookup_int(&cfg, "VBC", &VAB))VBC = 0;
-	if (!config_lookup_int(&cfg, "VAC", &VAB))VAC = 0;
+	if (!config_lookup_int(&cfg, "VBC", &VBC))VBC = 0;
+	if (!config_lookup_int(&cfg, "VAC", &VAC))VAC = 0;
 	if (!config_lookup_int(&cfg, "IL1", &IL1))IL1 = default_IL1;
 	if (!config_lookup_int(&cfg, "IL2", &IL2))IL2 = default_IL2;
 	if (!config_lookup_int(&cfg, "IL3", &IL3))IL3 = default_IL3;
