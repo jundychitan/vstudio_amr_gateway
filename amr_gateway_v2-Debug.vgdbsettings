@@ -8,7 +8,7 @@
     </CustomSourceDirectories>
     <AutoProgramSPIFFSPartition>true</AutoProgramSPIFFSPartition>
     <BuildHost>
-      <HostName>192.168.88.51</HostName>
+      <HostName>172.16.47.230</HostName>
       <Transport>SSH</Transport>
       <UserName>root</UserName>
     </BuildHost>
