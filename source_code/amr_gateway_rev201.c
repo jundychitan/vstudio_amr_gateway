@@ -5836,7 +5836,7 @@ int main(int argc, char *argv[])
 	if (multiplex == 1)
 	{
 		fd = serialOpen(serial_port, 9600);
-		if (fd)
+		if (fd >= 0)
 		{
 			if (!reset_modbus_relay(fd, modbusRelayAddr))
 			{
@@ -5865,6 +5865,12 @@ int main(int argc, char *argv[])
 	else
 	{
 		fd = serialOpen(serial_port, baudrate);
+		if (fd < 0)
+		{
+			fprintf(stderr, "Unable to open serial port %s at %d baud: %s\n", serial_port, baudrate, strerror(errno));
+			if (verbose)printf("ERROR...\n");
+			exit(1);
+		}
 		tcgetattr(fd, &options);   // Read current options
 		options.c_cflag &= ~CSIZE;  // Mask out size
 		if (sevenDataBit)
@@ -12812,6 +12818,11 @@ int main(int argc, char *argv[])
 	sprintf(strVar2, "save_to_meter_data=1&location=%s&meter_id=%s&datetime=%s&vrms_a=%0.1f&vrms_b=%0.1f&vrms_c=%0.1f&vab=%0.1f&vbc=%0.1f&vca=%0.1f&irms_a=%0.1f&irms_b=%0.1f&irms_c=%0.1f&freq=%0.1f&pf=%0.2f&watt=%0.2f&va=%0.2f&var=%0.2f&wh_rec=%0.4f&wh_del=%0.4f&wh_net=%0.4f&wh_total=%0.4f&varh_neg=%0.4f&varh_pos=%0.4f&varh_net=%0.4f&varh_total=%0.4f&vah_total=%0.4f&max_rec_kw_dmd=%0.3f&max_rec_kw_dmd_time=%s&max_del_kw_dmd=%0.3f&max_del_kw_dmd_time=%s&max_pos_kvar_dmd=%0.3f&max_pos_kvar_dmd_time=%s&max_neg_kvar_dmd=%0.3f&max_neg_kvar_dmd_time=%s&vpha_a=%0.3f&vpha_b=%0.3f&vpha_c=%0.3f&ipha_a=%0.3f&ipha_b=%0.3f&ipha_c=%0.3f&soft_rev=%s", location, meter_id, datetime, vrms_a, vrms_b, vrms_c, vab, vbc, vca, irms_a, irms_b, irms_c, freq, pf, watt, va, var, wh_rec, wh_del, wh_net, wh_total, varh_neg, varh_pos, varh_net, varh_total, vah_total, max_rec_kw_dmd, max_rec_kw_dmd_time, max_del_kw_dmd, max_del_kw_dmd_time, max_pos_kvar_dmd, max_pos_kvar_dmd_time, max_neg_kvar_dmd, max_neg_kvar_dmd_time, vpha_a, vpha_b, vpha_c, ipha_a, ipha_b, ipha_c, softRev);
 	sprintf (strVar, "%s/%s_%s", log_dir,  meter_id, datetime);
 	fp = fopen (strVar, "w+");
+	if (fp == NULL)
+	{
+		fprintf (stderr, "Unable to write meter log %s: %s\n", strVar, strerror (errno));
+		exit (1);
+	}
 	fputs (strVar2, fp);
 	fclose (fp);	
 	
