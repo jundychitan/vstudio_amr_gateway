@@ -8,7 +8,7 @@
     </CustomSourceDirectories>
     <AutoProgramSPIFFSPartition>true</AutoProgramSPIFFSPartition>
     <BuildHost>
-      <HostName>172.16.47.233</HostName>
+      <HostName>172.16.47.235</HostName>
       <Transport>SSH</Transport>
       <UserName>root</UserName>
     </BuildHost>
@@ -191,7 +191,7 @@
     <LaunchGDBSettings xsi:type="GDBLaunchParametersNewInstance">
       <DebuggedProgram>$(TargetPath)</DebuggedProgram>
       <GDBServerPort>2000</GDBServerPort>
-      <ProgramArguments>1 pm5350.cfg 4</ProgramArguments>
+      <ProgramArguments>1 elite440Lora.cfg 5</ProgramArguments>
       <ArgumentEscapingMode>Auto</ArgumentEscapingMode>
     </LaunchGDBSettings>
     <GenerateCtrlBreakInsteadOfCtrlC>false</GenerateCtrlBreakInsteadOfCtrlC>
