@@ -455,7 +455,7 @@ serial_packet read_tcp (int sockfd){
 		{
 			break;
 		}
-		for (i = 0; i < bytes; i++)
+		for (i = 0; i < bytes && cnt < iec_data_len; i++)
 		{
 			md.data[cnt++] = buffer[i];
 		}
@@ -507,7 +507,7 @@ serial_packet read_serial(int fd) {
 	unsigned long millis = 0;
 
 	timeOut = 0;
-	while (serialDataAvail(fd) == 0) {
+	while (serialDataAvail(fd) <= 0) {
 		ticks1 = clock();
 		millis = 0;
 		while (millis < 1) {
@@ -523,7 +523,7 @@ serial_packet read_serial(int fd) {
 	
 	while (1) {
 		timeOut = 0;		
-		while (serialDataAvail(fd) == 0) {
+		while (serialDataAvail(fd) <= 0) {
 			
 			ticks1 = clock();
 			millis = 0;
@@ -544,6 +544,11 @@ serial_packet read_serial(int fd) {
 				return md;
 			}
 		}		
+		if (idx >= iec_data_len - 1) {
+			if (verbose)printf("Serial receive buffer full...\n");
+			md.len = idx;
+			return md;
+		}
 		md.data[idx++] = serialGetchar(fd); 
 	}
 }
@@ -555,7 +560,7 @@ serial_packet read_serial2 (int fd, char stopChar) {
 	clock_t ticks1, ticks2;
 	unsigned long millis = 0;
 	
-	while (serialDataAvail (fd) == 0) {
+	while (serialDataAvail (fd) <= 0) {
 		ticks1 = clock ();
 		millis = 0;
 		while (millis < 1) {
@@ -571,7 +576,7 @@ serial_packet read_serial2 (int fd, char stopChar) {
 	if (verbose)printf ("Read: ");
 	while (1) {
 		timeOut = 0;		
-		while (serialDataAvail (fd) == 0) {
+		while (serialDataAvail (fd) <= 0) {
 			ticks1 = clock ();
 			millis = 0;
 			while (millis < 1) {
@@ -584,6 +589,11 @@ serial_packet read_serial2 (int fd, char stopChar) {
 				return md;
 			}
 		}		
+		if (idx >= iec_data_len - 1) {
+			if (verbose)printf("Serial receive buffer full...\n");
+			md.len = idx;
+			return md;
+		}
 		md.data[idx] = serialGetchar (fd);
 		if (verbose)printf ("%02X ", md.data[idx]);
 		if (md.data[idx] == stopChar)
@@ -620,7 +630,7 @@ serial_packet read_cliSerial(int fd, char stopChar) {
 	int rcvd_char = 0;
 	
 	timeOut = 0;
-	while (serialDataAvail(fd) == 0) {
+	while (serialDataAvail(fd) <= 0) {
 		ticks1 = clock();
 		millis = 0;
 		while (millis < 1) {
@@ -637,7 +647,7 @@ serial_packet read_cliSerial(int fd, char stopChar) {
 	if (verbose)printf("Read: ");
 	while (1) {
 		timeOut = 0;		
-		while (serialDataAvail(fd) == 0) {
+		while (serialDataAvail(fd) <= 0) {
 			ticks1 = clock();
 			millis = 0;
 			while (millis < 1) {
@@ -653,6 +663,11 @@ serial_packet read_cliSerial(int fd, char stopChar) {
 			
 		}
 		
+		if (idx >= iec_data_len - 1) {
+			if (verbose)printf("Serial receive buffer full...\n");
+			md.len = idx;
+			return md;
+		}
 		rcvd_char = serialGetchar(fd);
 		if (padded_char == true)
 		{
@@ -854,7 +869,7 @@ serial_packet read_iecSerial(int fd, char stopChar, bool getBcc) {
 	unsigned long millis = 0;
 
 	timeOut = 0;
-	while (serialDataAvail (fd) == 0) {
+	while (serialDataAvail (fd) <= 0) {
 		ticks1 = clock ();
 		millis = 0;
 		while (millis < 1) {
@@ -871,7 +886,7 @@ serial_packet read_iecSerial(int fd, char stopChar, bool getBcc) {
 	if (verbose)printf ("Read: ");
 	while (1) {
 		timeOut = 0;		
-		while (serialDataAvail (fd) == 0) {
+		while (serialDataAvail (fd) <= 0) {
 			ticks1 = clock ();
 			millis = 0;
 			while (millis < 1) {
@@ -887,6 +902,11 @@ serial_packet read_iecSerial(int fd, char stopChar, bool getBcc) {
 			
 		}
 		
+		if (idx >= iec_data_len - 1) {
+			if (verbose)printf("Serial receive buffer full...\n");
+			md.len = idx;
+			return md;
+		}
 		md.data[idx] = serialGetchar (fd) & 0x7F; 
 		if (verbose)printf ("%02X ", md.data[idx]);
 		if (getBcc)
